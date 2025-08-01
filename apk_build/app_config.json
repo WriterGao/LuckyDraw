@@ -1,0 +1,14 @@
+{
+  "name": "幸运抽奖",
+  "short_name": "抽奖",
+  "description": "专业抽奖工具，支持概率控制",
+  "version": "1.0.0",
+  "package_name": "com.luckydraw.app",
+  "orientation": "portrait",
+  "theme_color": "#667eea",
+  "background_color": "#764ba2",
+  "icons": {
+    "192": "icon-192.png",
+    "512": "icon-512.png"
+  }
+}

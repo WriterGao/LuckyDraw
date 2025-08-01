@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抽奖APP演示版</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .header {
+            margin-bottom: 40px;
+        }
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #ff6b6b, #ffd93d);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .logo:hover {
+            transform: scale(1.1);
+        }
+        .title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffd93d, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .card-5 {
+            grid-column: 1 / -1;
+            max-width: 250px;
+            margin: 0 auto;
+        }
+        .card {
+            width: 200px;
+            height: 280px;
+            background: linear-gradient(145deg, #2d3561, #1a1f3a);
+            border-radius: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .card.flipped {
+            background: linear-gradient(145deg, #ff6b6b, #ee5a24);
+        }
+        .card.flipped.number-1 { background: linear-gradient(145deg, #ff6b6b, #ee5a24); }
+        .card.flipped.number-2 { background: linear-gradient(145deg, #4834d4, #2d3561); }
+        .card.flipped.number-3 { background: linear-gradient(145deg, #00d2d3, #54a0ff); }
+        .card.flipped.number-4 { background: linear-gradient(145deg, #ff9ff3, #f368e0); }
+        .card.flipped.number-5 { background: linear-gradient(145deg, #feca57, #ff9f43); }
+        .card-front {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .card-back {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+        .card.flipped .card-front {
+            display: none;
+        }
+        .card.flipped .card-back {
+            display: flex;
+        }
+        .card-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        .card-question {
+            font-size: 48px;
+            font-weight: bold;
+            opacity: 0.7;
+        }
+        .card-number {
+            font-size: 72px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .card-text {
+            font-size: 16px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-reset {
+            background: linear-gradient(45deg, #ff9500, #ff6b6b);
+            color: white;
+        }
+        .btn-settings {
+            background: linear-gradient(45deg, #4834d4, #00d2d3);
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            color: black;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            text-align: center;
+        }
+        .password-input {
+            width: 100%;
+            padding: 15px;
+            margin: 20px 0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        .admin-clicked {
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 10px;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            background: #f5f5f5;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            border-radius: 8px 8px 0 0;
+            margin-right: 2px;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            background: #4834d4;
+            color: white;
+            border-bottom: 2px solid #4834d4;
+        }
+        .tab-btn:hover {
+            background: #ddd;
+        }
+        .tab-btn.active:hover {
+            background: #3a2aa0;
+        }
+        .tab-content {
+            padding: 20px 0;
+        }
+        .probability-controls {
+            margin: 20px 0;
+        }
+        .prob-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+        .prob-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        .prob-item input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #ddd;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        .prob-item input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #4834d4;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .prob-item input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #4834d4;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+        .total-probability {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e8f5e8;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            color: #2d5016;
+        }
+        .total-probability.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .total-probability.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo" onclick="handleLogoClick()">✨</div>
+            <div class="admin-clicked" id="clickCount"></div>
+            <h1 class="title">幸运抽奖</h1>
+            <p>点击卡片开始翻牌，测试我们的Flutter应用UI效果</p>
+        </div>
+
+        <div class="cards-grid">
+            <div class="card" onclick="flipCard(1)">
+                <div class="card-front">
+                    <div class="card-icon">🎰</div>
+                    <div class="card-question">?</div>
+                </div>
+                <div class="card-back">
+                    <div class="card-number" id="number-1"></div>
+                    <div class="card-text" id="text-1"></div>
+                </div>
+            </div>
+            <div class="card" onclick="flipCard(2)">
+                <div class="card-front">
+                    <div class="card-icon">🎰</div>
+                    <div class="card-question">?</div>
+                </div>
+                <div class="card-back">
+                    <div class="card-number" id="number-2"></div>
+                    <div class="card-text" id="text-2"></div>
+                </div>
+            </div>
+            <div class="card" onclick="flipCard(3)">
+                <div class="card-front">
+                    <div class="card-icon">🎰</div>
+                    <div class="card-question">?</div>
+                </div>
+                <div class="card-back">
+                    <div class="card-number" id="number-3"></div>
+                    <div class="card-text" id="text-3"></div>
+                </div>
+            </div>
+            <div class="card" onclick="flipCard(4)">
+                <div class="card-front">
+                    <div class="card-icon">🎰</div>
+                    <div class="card-question">?</div>
+                </div>
+                <div class="card-back">
+                    <div class="card-number" id="number-4"></div>
+                    <div class="card-text" id="text-4"></div>
+                </div>
+            </div>
+            <div class="card card-5" onclick="flipCard(5)">
+                <div class="card-front">
+                    <div class="card-icon">🎰</div>
+                    <div class="card-question">?</div>
+                </div>
+                <div class="card-back">
+                    <div class="card-number" id="number-5"></div>
+                    <div class="card-text" id="text-5"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn btn-reset" onclick="resetGame()">🔄 重新开始</button>
+            <button class="btn btn-settings" onclick="showSettings()">⚙️ 设置</button>
+        </div>
+    </div>
+
+    <!-- 设置模态框 -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <h2>抽奖设置</h2>
+            <p>🎲 完全随机的公平抽奖</p>
+            <p>📱 简单易操作</p>
+            <p>🔄 可重复使用</p>
+            <button class="btn btn-settings" onclick="closeModal()">关闭</button>
+        </div>
+    </div>
+
+    <!-- 管理员密码模态框 -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content">
+            <h2>🔒 管理员验证</h2>
+            <p>请输入管理员密码进入高级设置</p>
+            <input type="password" class="password-input" id="passwordInput" placeholder="请输入密码">
+            <div>
+                <button class="btn btn-settings" onclick="validatePassword()">确认</button>
+                <button class="btn btn-reset" onclick="closeModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 真实设置模态框 -->
+    <div class="modal" id="realSettingsModal">
+        <div class="modal-content" style="max-width: 800px; max-height: 80vh; overflow-y: auto;">
+            <h2>🎯 概率控制设置</h2>
+            <p style="color: #666; margin-bottom: 20px;">设置每个翻牌位置各数字的出现概率（0-100%）</p>
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab(1)">第1张牌</button>
+                <button class="tab-btn" onclick="switchTab(2)">第2张牌</button>
+                <button class="tab-btn" onclick="switchTab(3)">第3张牌</button>
+                <button class="tab-btn" onclick="switchTab(4)">第4张牌</button>
+                <button class="tab-btn" onclick="switchTab(5)">第5张牌</button>
+            </div>
+
+            <div id="settingsContent">
+                <div class="tab-content" id="tab1">
+                    <h3>第1张翻开时各数字概率</h3>
+                    <div class="probability-controls">
+                        <div class="prob-item">
+                            <label>1号（一等奖）: <span id="prob-1-1-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-1-1" oninput="updateProbability(1, 1, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>2号（二等奖）: <span id="prob-1-2-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-1-2" oninput="updateProbability(1, 2, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>3号（三等奖）: <span id="prob-1-3-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-1-3" oninput="updateProbability(1, 3, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>4号（四等奖）: <span id="prob-1-4-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-1-4" oninput="updateProbability(1, 4, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>5号（五等奖）: <span id="prob-1-5-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-1-5" oninput="updateProbability(1, 5, this.value)">
+                        </div>
+                    </div>
+                    <div class="total-probability" id="total-1">总概率: 100%</div>
+                </div>
+
+                <div class="tab-content" id="tab2" style="display: none;">
+                    <h3>第2张翻开时各数字概率</h3>
+                    <div class="probability-controls">
+                        <div class="prob-item">
+                            <label>1号（一等奖）: <span id="prob-2-1-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-2-1" oninput="updateProbability(2, 1, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>2号（二等奖）: <span id="prob-2-2-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-2-2" oninput="updateProbability(2, 2, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>3号（三等奖）: <span id="prob-2-3-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-2-3" oninput="updateProbability(2, 3, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>4号（四等奖）: <span id="prob-2-4-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-2-4" oninput="updateProbability(2, 4, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>5号（五等奖）: <span id="prob-2-5-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-2-5" oninput="updateProbability(2, 5, this.value)">
+                        </div>
+                    </div>
+                    <div class="total-probability" id="total-2">总概率: 100%</div>
+                </div>
+
+                <div class="tab-content" id="tab3" style="display: none;">
+                    <h3>第3张翻开时各数字概率</h3>
+                    <div class="probability-controls">
+                        <div class="prob-item">
+                            <label>1号（一等奖）: <span id="prob-3-1-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-3-1" oninput="updateProbability(3, 1, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>2号（二等奖）: <span id="prob-3-2-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-3-2" oninput="updateProbability(3, 2, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>3号（三等奖）: <span id="prob-3-3-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-3-3" oninput="updateProbability(3, 3, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>4号（四等奖）: <span id="prob-3-4-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-3-4" oninput="updateProbability(3, 4, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>5号（五等奖）: <span id="prob-3-5-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-3-5" oninput="updateProbability(3, 5, this.value)">
+                        </div>
+                    </div>
+                    <div class="total-probability" id="total-3">总概率: 100%</div>
+                </div>
+
+                <div class="tab-content" id="tab4" style="display: none;">
+                    <h3>第4张翻开时各数字概率</h3>
+                    <div class="probability-controls">
+                        <div class="prob-item">
+                            <label>1号（一等奖）: <span id="prob-4-1-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-4-1" oninput="updateProbability(4, 1, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>2号（二等奖）: <span id="prob-4-2-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-4-2" oninput="updateProbability(4, 2, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>3号（三等奖）: <span id="prob-4-3-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-4-3" oninput="updateProbability(4, 3, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>4号（四等奖）: <span id="prob-4-4-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-4-4" oninput="updateProbability(4, 4, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>5号（五等奖）: <span id="prob-4-5-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-4-5" oninput="updateProbability(4, 5, this.value)">
+                        </div>
+                    </div>
+                    <div class="total-probability" id="total-4">总概率: 100%</div>
+                </div>
+
+                <div class="tab-content" id="tab5" style="display: none;">
+                    <h3>第5张翻开时各数字概率</h3>
+                    <div class="probability-controls">
+                        <div class="prob-item">
+                            <label>1号（一等奖）: <span id="prob-5-1-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-5-1" oninput="updateProbability(5, 1, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>2号（二等奖）: <span id="prob-5-2-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-5-2" oninput="updateProbability(5, 2, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>3号（三等奖）: <span id="prob-5-3-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-5-3" oninput="updateProbability(5, 3, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>4号（四等奖）: <span id="prob-5-4-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-5-4" oninput="updateProbability(5, 4, this.value)">
+                        </div>
+                        <div class="prob-item">
+                            <label>5号（五等奖）: <span id="prob-5-5-value">20</span>%</label>
+                            <input type="range" min="0" max="100" value="20" id="prob-5-5" oninput="updateProbability(5, 5, this.value)">
+                        </div>
+                    </div>
+                    <div class="total-probability" id="total-5">总概率: 100%</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; text-align: center;">
+                <button class="btn btn-reset" onclick="resetToDefault()">重置默认</button>
+                <button class="btn btn-settings" onclick="saveSettings()">保存设置</button>
+                <button class="btn" onclick="closeModal()" style="background: #ccc; color: #333;">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let usedNumbers = [];
+        let flippedCount = 0;
+        let logoClickCount = 0;
+        let lastClickTime = 0;
+
+        const numberTexts = {
+            1: '一等奖',
+            2: '二等奖', 
+            3: '三等奖',
+            4: '四等奖',
+            5: '五等奖'
+        };
+
+        // 概率设置存储 - 每个位置(1-5)对应每个数字(1-5)的概率
+        let probabilitySettings = {};
+
+        // 初始化默认概率设置
+        function initDefaultSettings() {
+            for (let position = 1; position <= 5; position++) {
+                probabilitySettings[position] = {};
+                for (let number = 1; number <= 5; number++) {
+                    probabilitySettings[position][number] = 20; // 默认每个数字20%概率
+                }
+            }
+        }
+
+        // 加载保存的设置
+        function loadSettings() {
+            const saved = localStorage.getItem('lotteryProbabilitySettings');
+            if (saved) {
+                try {
+                    probabilitySettings = JSON.parse(saved);
+                    // 更新界面显示
+                    updateAllSliders();
+                } catch (e) {
+                    console.error('加载设置失败:', e);
+                    initDefaultSettings();
+                }
+            } else {
+                initDefaultSettings();
+            }
+        }
+
+        // 保存设置到本地
+        function saveSettingsToStorage() {
+            localStorage.setItem('lotteryProbabilitySettings', JSON.stringify(probabilitySettings));
+        }
+
+        // 更新所有滑块显示
+        function updateAllSliders() {
+            for (let position = 1; position <= 5; position++) {
+                for (let number = 1; number <= 5; number++) {
+                    const prob = probabilitySettings[position][number];
+                    const slider = document.getElementById(`prob-${position}-${number}`);
+                    const valueSpan = document.getElementById(`prob-${position}-${number}-value`);
+                    if (slider && valueSpan) {
+                        slider.value = prob;
+                        valueSpan.textContent = prob;
+                    }
+                }
+                updateTotalProbability(position);
+            }
+        }
+
+        // 切换标签页
+        function switchTab(tabNumber) {
+            // 隐藏所有标签内容
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`tab${i}`).style.display = 'none';
+                document.querySelector(`.tab-btn:nth-child(${i})`).classList.remove('active');
+            }
+            // 显示选中的标签
+            document.getElementById(`tab${tabNumber}`).style.display = 'block';
+            document.querySelector(`.tab-btn:nth-child(${tabNumber})`).classList.add('active');
+        }
+
+        // 更新概率设置
+        function updateProbability(position, number, value) {
+            probabilitySettings[position][number] = parseInt(value);
+            document.getElementById(`prob-${position}-${number}-value`).textContent = value;
+            updateTotalProbability(position);
+        }
+
+        // 更新总概率显示
+        function updateTotalProbability(position) {
+            let total = 0;
+            for (let number = 1; number <= 5; number++) {
+                total += probabilitySettings[position][number];
+            }
+            
+            const totalElement = document.getElementById(`total-${position}`);
+            totalElement.textContent = `总概率: ${total}%`;
+            
+            // 根据总概率设置颜色
+            totalElement.className = 'total-probability';
+            if (total === 100) {
+                totalElement.classList.add(''); // 正常绿色
+            } else if (total > 80 && total < 120) {
+                totalElement.classList.add('warning'); // 警告黄色
+            } else {
+                totalElement.classList.add('error'); // 错误红色
+            }
+        }
+
+        // 重置为默认设置
+        function resetToDefault() {
+            if (confirm('确定要重置为默认设置吗？所有自定义概率将被清除。')) {
+                initDefaultSettings();
+                updateAllSliders();
+                saveSettingsToStorage();
+                alert('已重置为默认设置！');
+            }
+        }
+
+        // 保存设置
+        function saveSettings() {
+            saveSettingsToStorage();
+            alert('设置已保存到本地！');
+            closeModal();
+        }
+
+        // 根据概率生成数字
+        function generateNumberByProbability() {
+            const currentPosition = flippedCount + 1;
+            
+            // 获取可用的数字（未使用的数字）
+            let availableNumbers = [1, 2, 3, 4, 5].filter(n => !usedNumbers.includes(n));
+            if (availableNumbers.length === 0) return null;
+            if (availableNumbers.length === 1) return availableNumbers[0];
+
+            // 根据概率设置计算权重
+            let weights = {};
+            let totalWeight = 0;
+
+            for (let number of availableNumbers) {
+                let probability = probabilitySettings[currentPosition][number] || 0;
+                if (probability > 0) {
+                    weights[number] = probability;
+                    totalWeight += probability;
+                }
+            }
+
+            // 如果所有可用数字的概率都是0，则随机选择
+            if (totalWeight === 0) {
+                return availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+            }
+
+            // 根据权重随机选择
+            let randomValue = Math.random() * totalWeight;
+            let currentWeight = 0;
+
+            for (let number in weights) {
+                currentWeight += weights[number];
+                if (randomValue <= currentWeight) {
+                    return parseInt(number);
+                }
+            }
+
+            // 兜底：返回第一个可用数字
+            return availableNumbers[0];
+        }
+
+        function flipCard(cardId) {
+            const card = document.querySelector(`.card:nth-child(${cardId})`);
+            if (card.classList.contains('flipped')) return;
+
+            // 使用概率生成数字
+            const number = generateNumberByProbability();
+            if (number === null) return;
+
+            usedNumbers.push(number);
+            flippedCount++;
+
+            // 更新卡片
+            document.getElementById(`number-${cardId}`).textContent = number;
+            document.getElementById(`text-${cardId}`).textContent = numberTexts[number];
+            
+            card.classList.add('flipped', `number-${number}`);
+
+            // 添加翻牌动画效果
+            card.style.transform = 'rotateY(180deg)';
+            setTimeout(() => {
+                card.style.transform = 'rotateY(0deg)';
+            }, 300);
+        }
+
+        function resetGame() {
+            usedNumbers = [];
+            flippedCount = 0;
+            
+            document.querySelectorAll('.card').forEach(card => {
+                card.classList.remove('flipped', 'number-1', 'number-2', 'number-3', 'number-4', 'number-5');
+            });
+        }
+
+        function showSettings() {
+            document.getElementById('settingsModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        function handleLogoClick() {
+            const now = Date.now();
+            if (now - lastClickTime > 2000) {
+                logoClickCount = 1;
+            } else {
+                logoClickCount++;
+            }
+            lastClickTime = now;
+
+            document.getElementById('clickCount').textContent = 
+                logoClickCount > 0 ? `连续点击: ${logoClickCount}/10` : '';
+
+            if (logoClickCount >= 10) {
+                logoClickCount = 0;
+                document.getElementById('clickCount').textContent = '';
+                document.getElementById('adminModal').style.display = 'flex';
+            }
+        }
+
+        function validatePassword() {
+            const password = document.getElementById('passwordInput').value;
+            if (password === '123456') {
+                closeModal();
+                document.getElementById('realSettingsModal').style.display = 'flex';
+                document.getElementById('passwordInput').value = '';
+            } else {
+                alert('密码错误！');
+            }
+        }
+
+        // 点击模态框背景关闭
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+        });
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSettings();
+        });
+
+        // 页面加载完成后也调用一次，确保初始化
+        window.onload = function() {
+            loadSettings();
+        };
+    </script>
+</body>
+</html>
